@@ -1,11 +1,11 @@
 {
-  "name": "pangu-crawler-mcp-server",
+  "name": "pangu-mcp-server",
   "version": "0.1.0",
   "description": "Pangu 自研爬虫能力 - MCP Server (W1 MVP)",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "pangu-crawler-mcp": "dist/index.js"
+    "pangu-mcp": "dist/index.js"
   },
   "scripts": {
     "build": "tsc",

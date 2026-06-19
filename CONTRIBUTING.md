@@ -1,6 +1,6 @@
 # 贡献指南
 
-欢迎为 **pangu-crawler** 做出贡献! 🎉
+欢迎为 **pangu-mcp** 做出贡献! 🎉
 
 本文档说明如何参与这个项目:提交 bug 报告、提 feature、实现代码、改进文档。
 
@@ -13,7 +13,7 @@
 
 ## 🐛 报告 Bug
 
-1. 先搜 [Issues](https://github.com/Pangu-MCP/pangu-crawler/issues) 看有没有重复
+1. 先搜 [Issues](https://github.com/Pangu-MCP/pangu-mcp/issues) 看有没有重复
 2. 没重复 → 新建 issue,选 **Bug report** 模板
 3. 填写:复现步骤 / 期望 / 实际 / 环境(macOS/Linux/Windows + Node + Python 版本)
 
@@ -28,8 +28,8 @@
 ### 1. Fork + Clone
 
 ```bash
-git clone https://github.com/<your-name>/pangu-crawler.git
-cd pangu-crawler
+git clone https://github.com/<your-name>/pangu-mcp.git
+cd pangu-mcp
 ```
 
 ### 2. 创建分支

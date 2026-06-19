@@ -1,4 +1,4 @@
-# pangu-crawler 反爬 baseline 数据
+# pangu-mcp 反爬 baseline 数据
 
 > 用途: 记录 W2 真实抓取阶段的反爬 baseline,为 W3+ 优化(代理池 / Camoufox)提供数据基础。
 > 测试目标: 10 个公开站,验证 W2 抓取能力。
@@ -9,7 +9,7 @@
 
 | 项 | 值 |
 |------|-----|
-| pangu-crawler 版本 | v0.1.0 (W2) |
+| pangu-mcp 版本 | v0.1.0 (W2) |
 | curl_cffi 版本 | 0.15.0 |
 | lxml 版本 | 6.1.1 |
 | readability-lxml 版本 | 0.8.4.1 |

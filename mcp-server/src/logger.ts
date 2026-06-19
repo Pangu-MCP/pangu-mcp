@@ -12,7 +12,7 @@ export function getLogger(cfg: LoggingConfig): pino.Logger {
   if (_logger) return _logger;
   _logger = pino({
     level: cfg.level,
-    base: { service: 'pangu-crawler-mcp' },
+    base: { service: 'pangu-mcp' },
     timestamp: pino.stdTimeFunctions.isoTime,
   });
   return _logger;

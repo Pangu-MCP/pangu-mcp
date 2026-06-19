@@ -17,6 +17,6 @@ async function main(): Promise<void> {
 
 main().catch((err) => {
   // 启动失败必须打到 stderr（MCP 协议 stdout 只走 JSON-RPC）
-  console.error('[pangu-crawler] fatal:', err);
+  console.error('[pangu-mcp] fatal:', err);
   process.exit(1);
 });

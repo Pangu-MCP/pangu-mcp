@@ -1,6 +1,6 @@
 # Pangu 集成指南
 
-> 目的: 把 pangu-crawler 注册到 Pangu 的 MCP server 列表,让盘古 agent 像调函数一样调爬虫。
+> 目的: 把 pangu-mcp 注册到 Pangu 的 MCP server 列表,让盘古 agent 像调函数一样调爬虫。
 > 适用: Pangu 0.1+ (含 `modules/mcp_adapter.js` + `desktop/.../settings/MCP.jsx`)
 
 ---
@@ -10,12 +10,12 @@
 - ✅ Pangu 已安装 (`/Users/feng/Applications/pangu/`)
 - ✅ Pangu `modules/mcp_adapter.js` (193 行) 已就绪
 - ✅ Pangu UI 设置页有「MCP」配置入口
-- ✅ pangu-crawler 已 build (`mcp-server/dist/index.js`)
+- ✅ pangu-mcp 已 build (`mcp-server/dist/index.js`)
 
-如果 pangu-crawler 还没 build,先跑:
+如果 pangu-mcp 还没 build,先跑:
 
 ```bash
-cd /Users/feng/Applications/pangu-crawler/mcp-server
+cd /Users/feng/Applications/pangu-mcp/mcp-server
 pnpm install --frozen-lockfile
 pnpm build
 ```
@@ -33,10 +33,10 @@ pnpm build
 
 ```json
 {
-  "name": "pangu-crawler",
+  "name": "pangu-mcp",
   "transport": "stdio",
   "command": "bash",
-  "args": ["/Users/feng/Applications/pangu-crawler/scripts/start-mcp.sh"],
+  "args": ["/Users/feng/Applications/pangu-mcp/scripts/start-mcp.sh"],
   "env": {
     "PANGU_CRAWLER_MOCK": "0"
   },
@@ -54,10 +54,10 @@ pnpm build
 
 ```json
 {
-  "name": "pangu-crawler (mock)",
+  "name": "pangu-mcp (mock)",
   "transport": "stdio",
   "command": "bash",
-  "args": ["/Users/feng/Applications/pangu-crawler/scripts/start-mcp.sh"],
+  "args": ["/Users/feng/Applications/pangu-mcp/scripts/start-mcp.sh"],
   "env": {
     "PANGU_CRAWLER_MOCK": "1"
   },
@@ -90,14 +90,14 @@ pnpm build
 
 ```bash
 # Terminal 1: 启动 MCP server
-bash /Users/feng/Applications/pangu-crawler/scripts/start-mcp.sh
+bash /Users/feng/Applications/pangu-mcp/scripts/start-mcp.sh
 
 # 应该看到:
 # [start-mcp] 🔨 编译 TypeScript... (如果没 build)
 # 然后进入 stdio 模式,等输入
 
 # Terminal 2: 发 initialize 请求
-echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}' | bash /Users/feng/Applications/pangu-crawler/scripts/start-mcp.sh
+echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}' | bash /Users/feng/Applications/pangu-mcp/scripts/start-mcp.sh
 ```
 
 应该看到 server 响应 `result.protocolVersion = "2024-11-05"`。
@@ -105,7 +105,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 ### 4.2 Pangu 端验证
 
 启动 Pangu,问盘古:
-> "用 pangu-crawler 抓 https://example.com"
+> "用 pangu-mcp 抓 https://example.com"
 
 应该看到:
 1. Pangu 调 `web_fetch` tool
@@ -114,10 +114,10 @@ echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 
 ### 4.3 单元测试
 
-跑 pangu-crawler 自带的测试:
+跑 pangu-mcp 自带的测试:
 
 ```bash
-cd /Users/feng/Applications/pangu-crawler/mcp-server
+cd /Users/feng/Applications/pangu-mcp/mcp-server
 pnpm test
 ```
 
@@ -131,12 +131,12 @@ pnpm test
 
 **原因 1**: start-mcp.sh 权限不对
 ```bash
-chmod +x /Users/feng/Applications/pangu-crawler/scripts/start-mcp.sh
+chmod +x /Users/feng/Applications/pangu-mcp/scripts/start-mcp.sh
 ```
 
-**原因 2**: pangu-crawler 没 build
+**原因 2**: pangu-mcp 没 build
 ```bash
-cd /Users/feng/Applications/pangu-crawler/mcp-server
+cd /Users/feng/Applications/pangu-mcp/mcp-server
 pnpm install && pnpm build
 ```
 
@@ -151,7 +151,7 @@ pnpm install && pnpm build
 **排查**:
 ```bash
 # 直接跑 start-mcp.sh 看启动错误
-bash /Users/feng/Applications/pangu-crawler/scripts/start-mcp.sh < /dev/null
+bash /Users/feng/Applications/pangu-mcp/scripts/start-mcp.sh < /dev/null
 ```
 
 如果立刻退出,看 stderr 错误信息。常见:
@@ -172,14 +172,14 @@ bash /Users/feng/Applications/pangu-crawler/scripts/start-mcp.sh < /dev/null
 
 ## 6. 进阶: 多 Pangu 共享 MCP server
 
-如果未来 Pangu 多 agent 部署,可以让 pangu-crawler 走 TCP/SSE 常驻:
+如果未来 Pangu 多 agent 部署,可以让 pangu-mcp 走 TCP/SSE 常驻:
 
 ```json
 {
-  "name": "pangu-crawler-shared",
+  "name": "pangu-mcp-shared",
   "transport": "sse",
   "command": "node",
-  "args": ["/Users/feng/Applications/pangu-crawler/mcp-server/dist/index.js", "--transport=sse", "--port=18910"]
+  "args": ["/Users/feng/Applications/pangu-mcp/mcp-server/dist/index.js", "--transport=sse", "--port=18910"]
 }
 ```
 

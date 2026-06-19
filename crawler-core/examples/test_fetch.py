@@ -21,13 +21,13 @@ from pathlib import Path
 from typing import Optional
 
 # 允许从项目根跑
-# examples/test_fetch.py → crawler-core/ → pangu-crawler/ (项目根)
+# examples/test_fetch.py → crawler-core/ → pangu-mcp/ (项目根)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 CRAWLER_CORE_ROOT = PROJECT_ROOT / "crawler-core"
 sys.path.insert(0, str(CRAWLER_CORE_ROOT / "src"))
 
-from pangu_crawler.fetcher import fetch_url  # noqa: E402
-from pangu_crawler.errors import CrawlerError  # noqa: E402
+from pangu_mcp.fetcher import fetch_url  # noqa: E402
+from pangu_mcp.errors import CrawlerError  # noqa: E402
 
 TEST_URLS_FILE = PROJECT_ROOT / "examples" / "test_urls.txt"
 TIMEOUT_S = 15

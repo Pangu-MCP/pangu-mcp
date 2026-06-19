@@ -19,7 +19,7 @@ const testConfig: AppConfig = {
   server: { name: 'e2e', version: '0.1.0', description: 'e2e' },
   crawler: {
     python_path: 'mock',
-    crawler_module: 'pangu_crawler.cli',
+    crawler_module: 'pangu_mcp.cli',
     stdio_timeout_ms: 60000,
     default_timeout_ms: 30000,
     max_retries: 3,

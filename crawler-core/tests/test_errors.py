@@ -1,6 +1,6 @@
 """errors.py 单元测试"""
 import pytest
-from pangu_crawler.errors import (
+from pangu_mcp.errors import (
     CrawlerError,
     timeout_error,
     http_error,

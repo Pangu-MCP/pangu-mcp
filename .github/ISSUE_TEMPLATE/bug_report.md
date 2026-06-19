@@ -29,7 +29,7 @@ assignees: ''
 - OS: [macOS 14 / Ubuntu 22.04 / Windows 11]
 - Node.js: [20.x / 22.x]
 - Python: [3.11.x / 3.12.x]
-- pangu-crawler 版本: [v0.1.0 / commit hash]
+- pangu-mcp 版本: [v0.1.0 / commit hash]
 
 ## 📎 附加信息
 

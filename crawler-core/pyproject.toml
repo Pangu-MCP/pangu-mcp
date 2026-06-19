@@ -1,5 +1,5 @@
 [project]
-name = "pangu-crawler"
+name = "pangu-mcp"
 version = "0.1.0"
 description = "盘古自研爬虫能力 - Python crawler core"
 readme = "README.md"
@@ -40,14 +40,14 @@ dev = [
 ]
 
 [project.scripts]
-pangu-crawler = "pangu_crawler.cli:main"
+pangu-mcp = "pangu_mcp.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/pangu_crawler"]
+packages = ["src/pangu_mcp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

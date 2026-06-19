@@ -21,7 +21,7 @@ def _run_cli(request: dict, mock: bool = True) -> dict:
         env["PANGU_CRAWLER_MOCK"] = "0"
 
     proc = subprocess.run(
-        [PYTHON, "-m", "pangu_crawler.cli"],
+        [PYTHON, "-m", "pangu_mcp.cli"],
         input=json.dumps(request) + "\n",
         capture_output=True,
         text=True,

@@ -1,6 +1,6 @@
 # 盘古 MCP 集成架构设计 v0.1
 
-> 目的: 把 pangu-crawler 注册成 Pangu 第一个真正能调的外部 MCP server,让盘古 agent 像调函数一样调爬虫。
+> 目的: 把 pangu-mcp 注册成 Pangu 第一个真正能调的外部 MCP server,让盘古 agent 像调函数一样调爬虫。
 > 范围: Pangu 核心集成 + UI 持久化 + e2e 验证
 > 工作量: 2-3 周(分 4 个阶段)
 > 状态: v0.1 设计文档,等老板审完再开实施
@@ -20,7 +20,7 @@
 | `pangu-mcp.js`(UI 引用) | **文件不存在** | ❌ |
 | tool 系统 | `TOOL_WEB_SEARCH` 等 in-process 工具,MCP tools 未集成 | ❌ |
 
-**结论**: Pangu MCP 框架是**架构已完成、但集成未完成**状态。pangu-crawler 那边没问题,卡在 Pangu 这边。
+**结论**: Pangu MCP 框架是**架构已完成、但集成未完成**状态。pangu-mcp 那边没问题,卡在 Pangu 这边。
 
 ---
 
@@ -33,10 +33,10 @@
 {
   "servers": [
     {
-      "name": "pangu-crawler",
+      "name": "pangu-mcp",
       "transport": "stdio",
       "command": "bash",
-      "args": ["/Users/feng/Applications/pangu-crawler/scripts/start-mcp.sh"],
+      "args": ["/Users/feng/Applications/pangu-mcp/scripts/start-mcp.sh"],
       "enabled": true,
       "description": "Pangu-MCP 生态开源爬虫"
     }
@@ -65,14 +65,14 @@
 
 ### Phase 4: e2e 验证(3 天)
 1. 重启 Pangu(`pkill node pangu-single.js && node pangu-single.js &`)
-2. Pangu UI 添加 pangu-crawler MCP server
-3. 盘古 agent 调:`用 pangu-crawler 抓 https://example.com`
+2. Pangu UI 添加 pangu-mcp MCP server
+3. 盘古 agent 调:`用 pangu-mcp 抓 https://example.com`
 4. 验证:返回 mock(W1 模式)或真实 HTML(W2 模式)
 5. 抓 10 站 baseline 验证 7/10 验收不破
 
 ---
 
-## 3. 数据流(盘古调 pangu-crawler)
+## 3. 数据流(盘古调 pangu-mcp)
 
 ```
 ┌──────────┐      ┌────────────────┐      ┌──────────────────┐
@@ -88,7 +88,7 @@
                                          │  + MCP tools)    │
                                          └──────────────────┘
                                                   │
-                                                  │ 匹配 mcp__pangu_crawler__web_fetch
+                                                  │ 匹配 mcp__pangu_mcp__web_fetch
                                                   ▼
                                          ┌──────────────────┐
                                          │ _mcpAdapter      │
@@ -98,7 +98,7 @@
                                                   │ spawn 子进程
                                                   ▼
                                          ┌──────────────────┐
-                                         │ pangu-crawler    │
+                                         │ pangu-mcp    │
                                          │ MCP Server       │
                                          │ (stdio/JSON-RPC) │
                                          └──────────────────┘
@@ -125,7 +125,7 @@
 | `pangu/pangu-single.js` | mcp 集成(单文件模式) | +40 |
 | `pangu/desktop/src/views/settings/MCP.jsx` | useEffect + API 调用 | -10 / +25 |
 | `pangu/desktop/.../api.ts` | 新增 mcp API 客户端 | ~30 |
-| `pangu-crawler/docs/PANGU-INTEGRATION.md` | 更新 | +20 |
+| `pangu-mcp/docs/PANGU-INTEGRATION.md` | 更新 | +20 |
 | **总改动** | 9 文件 | ~270 行 |
 
 ---
@@ -163,10 +163,10 @@ Week 3: 收尾 + 文档
 | 测试 | 工具 | 验证标准 |
 |------|------|---------|
 | 单元测试 mcp_loader | vitest | 加载 mcp_servers.json + 过滤 enabled + 错误处理 |
-| 集成测试 tool 注册 | vitest + mock | mcpAdapter.connect() 后,tools 列表包含 mcp__pangu_crawler__web_fetch |
+| 集成测试 tool 注册 | vitest + mock | mcpAdapter.connect() 后,tools 列表包含 mcp__pangu_mcp__web_fetch |
 | e2e 测试 | Pangu UI + 盘古对话 | 盘古调"抓 https://example.com"返回 mock 内容 |
 | 回归测试 | examples/test_urls.txt | 抓 10 站 baseline 7/10 不破 |
-| 异常测试 | 主动 kill pangu-crawler 子进程 | Pangu 报连接失败,不挂 |
+| 异常测试 | 主动 kill pangu-mcp 子进程 | Pangu 报连接失败,不挂 |
 
 ---
 
@@ -177,9 +177,9 @@ Week 3: 收尾 + 文档
 - 风险: 中(改 Pangu 核心)
 - 收益: 真正闭环,Pangu 可以调任何 MCP server
 
-### 方案 B: Pangu 不动,pangu-crawler 暴露 HTTP
+### 方案 B: Pangu 不动,pangu-mcp 暴露 HTTP
 - 工作量: 1 天
-- 风险: 低(只动 pangu-crawler)
+- 风险: 低(只动 pangu-mcp)
 - 收益: Pangu 用 HTTP 调,但**不算"标准 MCP 集成"**,违背 v0.3 战略
 
 ### 方案 C: 只做 Phase 1+2,不做 UI
@@ -200,8 +200,8 @@ Week 3: 收尾 + 文档
 
 ## 10. 关联文档
 
-- `pangu-crawler/docs/PANGU-INTEGRATION.md` — pangu-crawler 端使用手册(v0.1)
-- `pangu-crawler/docs/DEV.md` — pangu-crawler 总开发文档(v0.4)
+- `pangu-mcp/docs/PANGU-INTEGRATION.md` — pangu-mcp 端使用手册(v0.1)
+- `pangu-mcp/docs/DEV.md` — pangu-mcp 总开发文档(v0.4)
 - `pangu/modules/mcp_adapter.js` — Pangu MCP 客户端实现
 - `pangu/modules/feature_gates.js` — features.json 加载机制
 

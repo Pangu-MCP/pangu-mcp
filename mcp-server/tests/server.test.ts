@@ -6,10 +6,10 @@ import { PanguCrawlerServer } from '../src/server';
 import type { AppConfig } from '../src/config';
 
 const testConfig: AppConfig = {
-  server: { name: 'pangu-crawler-test', version: '0.1.0-test', description: 'test' },
+  server: { name: 'pangu-mcp-test', version: '0.1.0-test', description: 'test' },
   crawler: {
     python_path: 'mock',
-    crawler_module: 'pangu_crawler.cli',
+    crawler_module: 'pangu_mcp.cli',
     stdio_timeout_ms: 60000,
     default_timeout_ms: 30000,
     max_retries: 3,
@@ -28,7 +28,7 @@ describe('PanguCrawlerServer', () => {
   it('healthCheck returns ok=true with server info', () => {
     const h = server.healthCheck();
     expect(h.ok).toBe(true);
-    expect(h.server.name).toBe('pangu-crawler-test');
+    expect(h.server.name).toBe('pangu-mcp-test');
     expect(h.server.version).toBe('0.1.0-test');
     expect(h.crawler_config.python_path).toBe('mock');
     expect(h.ts).toBeTruthy();

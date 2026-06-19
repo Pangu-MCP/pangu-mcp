@@ -1,4 +1,4 @@
-# pangu-crawler test URLs (W2 验收 10 个公开站)
+# pangu-mcp test URLs (W2 验收 10 个公开站)
 #
 # 用途: docs/BASELINE.md 反爬 baseline 数据采集
 # 选择标准:
@@ -40,4 +40,4 @@ https://www.npmjs.com/
 
 ---
 # 抓取验证脚本: docs/BASELINE.md 引用
-# 跑法: pnpm test (mcp-server) + uv run python -m pangu_crawler.examples.test_runner
+# 跑法: pnpm test (mcp-server) + uv run python -m pangu_mcp.examples.test_runner

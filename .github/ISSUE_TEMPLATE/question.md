@@ -17,7 +17,7 @@ assignees: ''
 ## 🖥️ 环境
 
 - OS / Node.js / Python 版本
-- pangu-crawler 版本
+- pangu-mcp 版本
 - Pangu 版本(如果是 Pangu 集成问题)
 
 ## 📎 相关上下文

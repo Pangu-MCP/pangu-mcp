@@ -111,8 +111,8 @@ const server = new PanguCrawlerServer();
 console.log(server.healthCheck());
 // {
 //   ok: true,
-//   server: { name: 'pangu-crawler', version: '0.1.0' },
-//   crawler_config: { python_path: 'python3', crawler_module: 'pangu_crawler.cli' },
+//   server: { name: 'pangu-mcp', version: '0.1.0' },
+//   crawler_config: { python_path: 'python3', crawler_module: 'pangu_mcp.cli' },
 //   ts: '2026-06-17T...'
 // }
 ```

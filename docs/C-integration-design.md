@@ -1,8 +1,8 @@
 # C 方案对接设计
 
-**目标**:盘古 agent 调 pangu-crawler 抓网页。
+**目标**:盘古 agent 调 pangu-mcp 抓网页。
 
-**① Pangu 新增**:`modules/pangu_crawler_client.js`(stdio JSON-RPC 客户端,启 MCP server 子进程);主入口仿 `TOOL_WEB_SEARCH` 加 `TOOL_WEB_FETCH` 定义,默认 tool 列表与 `web_search` 并列启用。
+**① Pangu 新增**:`modules/pangu_mcp_client.js`(stdio JSON-RPC 客户端,启 MCP server 子进程);主入口仿 `TOOL_WEB_SEARCH` 加 `TOOL_WEB_FETCH` 定义,默认 tool 列表与 `web_search` 并列启用。
 
 **② crawler-core 暴露**:MCP server `web_fetch` 工具(stdio/JSON-RPC),W2 由 Python `crawler-core` 模块承接真实抓取,W1 走 mock。
 

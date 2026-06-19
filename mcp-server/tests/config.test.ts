@@ -14,7 +14,7 @@ import { loadConfig, PROJECT_ROOT } from '../src/config';
 describe('loadConfig', () => {
   it('loads existing config.json (mcp-server/config.json)', () => {
     const cfg = loadConfig();
-    expect(cfg.server.name).toBe('pangu-crawler');
+    expect(cfg.server.name).toBe('pangu-mcp');
     expect(cfg.server.version).toMatch(/^\d+\.\d+\.\d+/);
     expect(cfg.crawler.python_path).toBeTruthy();
     expect(cfg.crawler.default_timeout_ms).toBeGreaterThan(0);

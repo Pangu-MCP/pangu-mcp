@@ -9,14 +9,14 @@
 
 | 字段 | 值 |
 |------|-----|
-| 项目代号 | pangu-crawler |
+| 项目代号 | pangu-mcp |
 | 当前阶段 | **W1 ✅ 完成 → W2 🟡 部分完成**(协议层验证过,跨平台改完,uv sync 后台跑,抓 10 站验收待跑)|
 | 战略定位 | **Pangu MCP 生态**首个开源爬虫插件 |
 | 依赖 | Pangu（/Users/feng/Applications/pangu/） |
-| GitHub | github.com/Pangu-MCP/pangu-crawler（待 W3 开源发布）|
+| GitHub | github.com/Pangu-MCP/pangu-mcp（待 W3 开源发布）|
 | 许可证 | **Apache 2.0** |
 | 后续阶段 | W3-6（Camoufox / 代理池 / 信息库）|
-| 触发升级标准 | 盘古 agent 调 pangu-crawler 真省 token |
+| 触发升级标准 | 盘古 agent 调 pangu-mcp 真省 token |
 
 ---
 
@@ -27,7 +27,7 @@
 | 层 | 归属 | 内容 | 路径 |
 |------|------|------|------|
 | **Pangu 内核** | ✅ 自研闭源,全本地,不上 GitHub | 工具调用框架（mcp_adapter.js）+ 384 爻/六亲/用神 + 业务逻辑 | `/Users/feng/Applications/pangu/` |
-| **MCP 插件** | ✅ 开源,GitHub 公开仓库 | 工具实现（爬虫/搜索/数据库/...）| `/Users/feng/Applications/pangu-crawler/` |
+| **MCP 插件** | ✅ 开源,GitHub 公开仓库 | 工具实现（爬虫/搜索/数据库/...）| `/Users/feng/Applications/pangu-mcp/` |
 
 **跟"全本地"铁律不冲突** — 铁律指 Pangu 内核,插件不在这条线。
 
@@ -37,12 +37,12 @@
 |------|------|------|
 | GitHub org | **`Pangu-MCP`** | 长期组织名,容纳未来多插件 |
 | LICENSE | **Apache 2.0** | 最宽松,商用友好 |
-| 代码边界 | **拆干净** | pangu-crawler 独立可移植,未来任何 MCP client 都能用 |
+| 代码边界 | **拆干净** | pangu-mcp 独立可移植,未来任何 MCP client 都能用 |
 
 ### 未来 3-6 月方向
 
 ```
-Month 1   pangu-crawler 开源发布(GitHub Pangu-MCP org 公开仓库)
+Month 1   pangu-mcp 开源发布(GitHub Pangu-MCP org 公开仓库)
 Month 2   pangu-search(Pangu 内置 web_search 抽成插件)
 Month 3   pangu-db / pangu-image / pangu-fs...
 Month 4+  Pangu-MCP-Plugins 组织,社区贡献工具
@@ -100,7 +100,7 @@ Month 4+  Pangu-MCP-Plugins 组织,社区贡献工具
                │ spawn 子进程
                ▼
 ┌────────────────────────────────┐
-│   pangu-crawler MCP Server      │
+│   pangu-mcp MCP Server      │
 │   (Node.js + TS)                │
 │   stdio/JSON-RPC                │
 └──────────────┬─────────────────┘
@@ -146,7 +146,7 @@ Month 4+  Pangu-MCP-Plugins 组织,社区贡献工具
 
 | 协议 | 用途 | 实现 |
 |------|------|------|
-| **MCP 协议** | Pangu ↔ pangu-crawler（工具调用）| stdio/JSON-RPC（Pangu mcp_adapter.js 自研）|
+| **MCP 协议** | Pangu ↔ pangu-mcp（工具调用）| stdio/JSON-RPC（Pangu mcp_adapter.js 自研）|
 | **Anthropic /v1/messages** | Pangu → Claude LLM（模型调用）| Pangu 内部 LLM 客户端,跟爬虫无关 |
 
 **两协议层不混**。v0.1 文档中"MCP 走 Anthropic /v1/messages"是**笔误**,已删除。
@@ -155,7 +155,7 @@ Month 4+  Pangu-MCP-Plugins 组织,社区贡献工具
 
 ## 4. 技术栈（**已锁定,不要换**）
 
-### 4.1 pangu-crawler MCP Server（Node.js）
+### 4.1 pangu-mcp MCP Server（Node.js）
 | 组件 | 选型 | 备注 |
 |------|------|------|
 | 运行时 | Node.js 20+ | 与 Pangu 一致 |
@@ -243,12 +243,12 @@ class CrawlerError(Exception):
 ```json
 {
   "server": {
-    "name": "pangu-crawler",
+    "name": "pangu-mcp",
     "version": "0.1.0"
   },
   "crawler": {
     "python_path": "python3",
-    "crawler_module": "pangu_crawler.cli",
+    "crawler_module": "pangu_mcp.cli",
     "stdio_timeout_ms": 60000,
     "default_timeout_ms": 30000,
     "max_retries": 3,
@@ -260,14 +260,14 @@ class CrawlerError(Exception):
 
 ### 5.3 Pangu UI 注册配置（**W2 新增**）
 
-在 Pangu `desktop/.../settings/MCP.jsx` 添加 pangu-crawler:
+在 Pangu `desktop/.../settings/MCP.jsx` 添加 pangu-mcp:
 
 ```json
 {
-  "name": "pangu-crawler",
+  "name": "pangu-mcp",
   "transport": "stdio",
   "command": "node",
-  "args": ["/Users/feng/Applications/pangu-crawler/mcp-server/dist/index.js"],
+  "args": ["/Users/feng/Applications/pangu-mcp/mcp-server/dist/index.js"],
   "env": {
     "PANGU_CRAWLER_MODE": "real"
   },
@@ -315,20 +315,20 @@ class CrawlerError(Exception):
 | 原计划(v0.2) | 真实需要(v0.3) | 节省 |
 |------|------|------|
 | D1-2 Pangu 加 @modelcontextprotocol/sdk 客户端 | ❌ 不需要(Pangu 已有 mcp_adapter.js) | **-2 天** |
-| D3-4 pangu-crawler 开源化 | D1 (sub-agent 已完成) | - |
+| D3-4 pangu-mcp 开源化 | D1 (sub-agent 已完成) | - |
 | D5-7 集成 + 抓 10 站 | D2-3 集成 + D3 抓 10 站 | **-2 天** |
 
 **W2 实际进度(v0.4)**:
 
 | Day | 工作 | 状态 |
 |-----|------|------|
-| **D1** | ✅ pangu-crawler 开源化（Apache 2.0 + README + DEV.md）| sub-agent 完成 |
+| **D1** | ✅ pangu-mcp 开源化（Apache 2.0 + README + DEV.md）| sub-agent 完成 |
 | **D1** | ✅ 写 stdio 启动入口 `scripts/start-mcp.sh` | 完成 |
 | **D1** | ✅ 写 `docs/PANGU-INTEGRATION.md` (Pangu UI 注册步骤) | 完成 |
 | **D1** | ✅ MCP server 协议层验证(mock + handshake + web_fetch 全过) | 完成 |
 | **D1** | ✅ 跨平台代码改(`python3` 自动检测 + `start.bat/ps1`) | 完成 |
 | **D1** | 🟡 `uv sync --extra w2` 装 deps（后台跑, lxml/playwright 下载中）| in_progress |
-| **D2** | ⏸ Pangu spawn pangu-crawler 子进程 + 集成测试 | 待 uv sync |
+| **D2** | ⏸ Pangu spawn pangu-mcp 子进程 + 集成测试 | 待 uv sync |
 | **D2** | ⏸ 写 `examples/test_urls.txt` (10 站) | ✅ 已写 |
 | **D3** | ⏸ 抓 10 站 ≥ 70% 验收 + 填 `docs/BASELINE.md` | 待 uv sync |
 | **D4** | ⏸ 跨平台实测(CFO 节点恢复后跑 Windows) | 等 CFO |
@@ -351,11 +351,11 @@ class CrawlerError(Exception):
 | T2.11 | 错误处理 + 透传 | CrawlerError 信息完整 |
 | T2.12 | 性能测试（并发、内存）| 单 URL < 30s,10 并发 < 60s |
 | T2.13 | **反爬 baseline 记录** | 裸跑成功率,给 W3-6 用 |
-| T2.14 | **Pangu mcp_adapter 集成** | Pangu UI 添加 pangu-crawler + spawn 跑通 |
+| T2.14 | **Pangu mcp_adapter 集成** | Pangu UI 添加 pangu-mcp + spawn 跑通 |
 | T2.15 | **跨平台代码改** | `python3` 自动检测 + `start.bat/ps1` + lxml/selectolax 二选一 |
 
 **W2 验收标准**:
-- [ ] Pangu UI 添加 pangu-crawler MCP server,显示「已连接」
+- [ ] Pangu UI 添加 pangu-mcp MCP server,显示「已连接」
 - [ ] Pangu agent 调 `web_fetch` 真实抓取成功
 - [ ] 抓 10 个公开站成功率 ≥ 70%
 - [ ] JS 渲染页（如 twitter.com）能抓
@@ -401,7 +401,7 @@ class CrawlerError(Exception):
 | Playwright 启动慢 | 单次延迟 +2s | 后续考虑 browser pool 复用 |
 | HTML 解析差异 | 不同网站结构不同 | readability + 多策略 fallback |
 | 内存泄漏 | 长跑崩溃 | 严格资源管理 + 监控 |
-| **Pangu spawn 兼容性** | Pangu mcp_adapter.js spawn pangu-crawler 子进程失败 | 严格按 stdio/JSON-RPC 实现,跑 InMemoryTransport e2e |
+| **Pangu spawn 兼容性** | Pangu mcp_adapter.js spawn pangu-mcp 子进程失败 | 严格按 stdio/JSON-RPC 实现,跑 InMemoryTransport e2e |
 | **uv sync 卡慢** | W2 装 deps 5+ 分钟 | optional dep 拆分（`uv sync --extra w2`）|
 | **lxml Windows 编译** | Windows 装 lxml 卡 30+ 分钟 | 备选 `selectolax`（纯 Python,跨平台友好）|
 
@@ -410,7 +410,7 @@ class CrawlerError(Exception):
 ## 10. 文件结构
 
 ```
-/Users/feng/Applications/pangu-crawler/
+/Users/feng/Applications/pangu-mcp/
 ├── README.md                          # 项目入口(含 Pangu-MCP 生态 banner)
 ├── LICENSE                            # Apache 2.0 ✅
 ├── .gitignore
@@ -447,7 +447,7 @@ class CrawlerError(Exception):
 │   ├── pyproject.toml                 # W2 deps = optional ✅ uv sync 中
 │   ├── README.md
 │   ├── .env.example
-│   ├── src/pangu_crawler/
+│   ├── src/pangu_mcp/
 │   │   ├── __init__.py
 │   │   ├── cli.py                     # stdio JSON-RPC 入口
 │   │   ├── fetcher.py                 # HTTP 抓取（curl_cffi）
@@ -486,7 +486,7 @@ class CrawlerError(Exception):
 - [x] LICENSE (Apache 2.0) ✅
 
 ### W2 复核 checklist（**🟡 部分通过**）
-- [x] pangu-crawler 开源化（Apache 2.0 + README banner + DEV.md 开源策略）
+- [x] pangu-mcp 开源化（Apache 2.0 + README banner + DEV.md 开源策略）
 - [x] `scripts/start-mcp.sh` 写好 + 语法 OK
 - [x] `docs/PANGU-INTEGRATION.md` 写好
 - [x] MCP server 协议层验证（handshake + list_tools + web_fetch call 全过）
@@ -495,7 +495,7 @@ class CrawlerError(Exception):
 - [x] `examples/test_urls.txt` 10 个公开站
 - [x] `docs/BASELINE.md` stub
 - [🟡] `uv sync --extra w2` 后台跑（curl_cffi 已装, lxml/playwright 下载中）
-- [ ] Pangu spawn pangu-crawler 子进程验证（待 Pangu 启动）
+- [ ] Pangu spawn pangu-mcp 子进程验证（待 Pangu 启动）
 - [ ] Pangu agent 调 `web_fetch` 真实抓取成功
 - [ ] 抓 10 个公开站 ≥ 70% 成功（待 uv sync 完）
 - [ ] JS 渲染页能抓（Playwright 装后验证）
@@ -544,27 +544,27 @@ class CrawlerError(Exception):
 
 ### 14.2 W2 集成步骤
 
-1. **D1**: 在 Pangu UI 设置页 `+ 添加` pangu-crawler MCP server
+1. **D1**: 在 Pangu UI 设置页 `+ 添加` pangu-mcp MCP server
    ```json
    {
-     "name": "pangu-crawler",
+     "name": "pangu-mcp",
      "transport": "stdio",
      "command": "node",
-     "args": ["/Users/feng/Applications/pangu-crawler/mcp-server/dist/index.js"]
+     "args": ["/Users/feng/Applications/pangu-mcp/mcp-server/dist/index.js"]
    }
    ```
 2. **D1**: 写 `scripts/start-mcp.sh` — Pangu spawn 时的入口
-3. **D2**: Pangu 启动 → spawn pangu-crawler 子进程 → mcp_adapter.js 完成握手 → 工具可用
+3. **D2**: Pangu 启动 → spawn pangu-mcp 子进程 → mcp_adapter.js 完成握手 → 工具可用
 4. **D2**: 集成测试 — Pangu agent 调 `web_fetch` 真实抓取
 
 ### 14.3 协议握手
 
-Pangu mcp_adapter.js 会向 pangu-crawler 发送 `initialize` 请求,带:
+Pangu mcp_adapter.js 会向 pangu-mcp 发送 `initialize` 请求,带:
 - `protocolVersion: "2024-11-05"`
 - `capabilities: { tools: {} }`
 - `serverInfo: { name: "pangu", version: "1.0" }`
 
-pangu-crawler 必须**原样响应**(代码已就绪)。
+pangu-mcp 必须**原样响应**(代码已就绪)。
 
 ---
 

@@ -5,7 +5,7 @@
 # 设计: 一次性入口,无后台进程,stdio 模式
 # 
 # 调用方: Pangu 端
-#   args: ["/Users/feng/Applications/pangu-crawler/scripts/start-mcp.sh"]
+#   args: ["/Users/feng/Applications/pangu-mcp/scripts/start-mcp.sh"]
 #   通信: stdin/stdout 走 JSON-RPC
 #
 # 测试: bash scripts/start-mcp.sh < /dev/null 应该启动后立即等输入

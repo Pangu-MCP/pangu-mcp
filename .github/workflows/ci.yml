@@ -70,7 +70,7 @@ jobs:
           version: "latest"
 
       - name: Install dependencies
-        run: uv sync --extra dev
+        run: uv sync --extra dev --extra parser
 
       - name: Run pytest (W1 mock)
         run: uv run pytest

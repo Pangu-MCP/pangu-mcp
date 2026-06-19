@@ -13,7 +13,7 @@ import type { CrawlerConfig } from '../src/config';
 
 const baseConfig: CrawlerConfig = {
   python_path: 'python3',
-  crawler_module: 'pangu_crawler.cli',
+  crawler_module: 'pangu_mcp.cli',
   stdio_timeout_ms: 5000,
   default_timeout_ms: 2000,
   max_retries: 3,

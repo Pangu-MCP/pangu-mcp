@@ -31,7 +31,7 @@ pnpm test:coverage
 # Crawler core
 cd ../crawler-core
 uv run pytest
-uv run pytest --cov=pangu_crawler --cov-report=term-missing
+uv run pytest --cov=pangu_mcp --cov-report=term-missing
 ```
 
 ## 已知跳过

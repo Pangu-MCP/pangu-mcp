@@ -1,6 +1,6 @@
 > 📦 **本项目是 [Pangu-MCP](https://github.com/Pangu-MCP) 生态的爬虫插件** · Apache 2.0 开源 · 独立可移植,不绑死 Pangu 内核
 
-# 🕷️ pangu-crawler
+# 🕷️ pangu-mcp
 
 **MCP (Model Context Protocol) 网页抓取插件,给 Pangu Agent / Claude / Cursor / 任何 MCP client 用。**
 
@@ -69,8 +69,8 @@
 ### 从源码安装
 
 ```bash
-git clone https://github.com/Pangu-MCP/pangu-crawler.git
-cd pangu-crawler
+git clone https://github.com/Pangu-MCP/pangu-mcp.git
+cd pangu-mcp
 ```
 
 #### 1. 装 MCP server 依赖 + build
@@ -102,7 +102,7 @@ uv run playwright install chromium
 
 ```bash
 # 方式 1: 用我们的启动脚本 (推荐)
-bash /path/to/pangu-crawler/scripts/start-mcp.sh
+bash /path/to/pangu-mcp/scripts/start-mcp.sh
 
 # 方式 2: 直接 node
 cd mcp-server
@@ -118,10 +118,10 @@ node dist/index.js
 
 ```json
 {
-  "name": "pangu-crawler",
+  "name": "pangu-mcp",
   "transport": "stdio",
   "command": "bash",
-  "args": ["/path/to/pangu-crawler/scripts/start-mcp.sh"],
+  "args": ["/path/to/pangu-mcp/scripts/start-mcp.sh"],
   "env": {
     "PANGU_CRAWLER_MOCK": "0"
   },
@@ -203,12 +203,12 @@ uv run pytest              # 待 W2 跑通
 ### 项目结构
 
 ```
-pangu-crawler/
+pangu-mcp/
 ├── mcp-server/           # MCP server (Node.js + TypeScript)
 │   ├── src/              # server, crawler_client, tools/web_fetch
 │   └── tests/            # 28/28 tests + 81.46% coverage
 ├── crawler-core/         # 抓取引擎 (Python 3.11+)
-│   ├── src/pangu_crawler/  # cli, fetcher, parser, errors
+│   ├── src/pangu_mcp/  # cli, fetcher, parser, errors
 │   └── examples/         # test_fetch.py
 ├── docs/                 # 文档
 ├── scripts/              # 启动脚本 (start-mcp.sh / start.bat / start.ps1)

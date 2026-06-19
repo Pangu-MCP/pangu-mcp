@@ -1,4 +1,4 @@
-# pangu-crawler (Python core)
+# pangu-mcp (Python core)
 
 盘古自研爬虫能力 - Python 端。W1 阶段提供 mock 抓取 + stdio JSON 协议，W2 阶段接 curl_cffi / Playwright 真抓取。
 
@@ -27,17 +27,17 @@ uv sync
 
 ```bash
 uv run pytest
-uv run pytest --cov=pangu_crawler
+uv run pytest --cov=pangu_mcp
 ```
 
 ## 运行
 
 ```bash
 # W1 mock 模式
-PANGU_CRAWLER_MOCK=1 uv run python -m pangu_crawler.cli
+PANGU_CRAWLER_MOCK=1 uv run python -m pangu_mcp.cli
 
 # W2 真实抓取（不需要 mock env）
-echo '{"url": "https://example.com"}' | uv run python -m pangu_crawler.cli
+echo '{"url": "https://example.com"}' | uv run python -m pangu_mcp.cli
 ```
 
 ## 错误格式

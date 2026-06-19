@@ -7,7 +7,7 @@ import type { CrawlerConfig } from '../src/config';
 
 const mockConfig: CrawlerConfig = {
   python_path: 'mock', // 触发 mock 分支
-  crawler_module: 'pangu_crawler.cli',
+  crawler_module: 'pangu_mcp.cli',
   stdio_timeout_ms: 60000,
   default_timeout_ms: 30000,
   max_retries: 3,

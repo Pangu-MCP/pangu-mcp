@@ -1,6 +1,6 @@
 """parser.py 单元测试"""
 import pytest
-from pangu_crawler.parser import to_markdown, to_text
+from pangu_mcp.parser import to_markdown, to_text
 
 
 SAMPLE_HTML = """<!DOCTYPE html>

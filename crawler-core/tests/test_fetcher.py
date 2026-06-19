@@ -5,7 +5,7 @@ import pytest
 # 必须先设环境变量再 import
 os.environ["PANGU_CRAWLER_MOCK"] = "1"
 
-from pangu_crawler.fetcher import fetch_url, _is_cf_challenge  # noqa: E402
+from pangu_mcp.fetcher import fetch_url, _is_cf_challenge  # noqa: E402
 
 
 def test_mock_fetch_returns_200():
