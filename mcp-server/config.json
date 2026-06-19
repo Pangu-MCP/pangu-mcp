@@ -2,7 +2,7 @@
   "server": {
     "name": "pangu-mcp",
     "version": "0.1.0",
-    "description": "Pangu 自研爬虫能力 - MCP Server"
+    "description": "Pangu \u81ea\u7814\u722c\u866b\u80fd\u529b - MCP Server"
   },
   "crawler": {
     "python_path": "python3",

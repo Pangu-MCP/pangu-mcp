@@ -78,7 +78,11 @@ export function loadConfig(): AppConfig {
 
   // 跨平台: 自动检测 python 命令名 (Mac/Linux: python3, Windows: python)
   // 优先级: PANGU_CRAWLER_PYTHON env > config.json > 自动检测
-  if (!process.env.PANGU_CRAWLER_PYTHON && (cfg.crawler.python_path === 'python3' || cfg.crawler.python_path === 'python')) {
+  // 2026-06-19 B3 fix: 上一版代码逻辑反了 — 只检查 env 是否存在, 值未赋值
+  // 现在正确读取 env: 如设了 PANGU_CRAWLER_PYTHON, 覆盖 cfg.python_path
+  if (process.env.PANGU_CRAWLER_PYTHON) {
+    cfg.crawler.python_path = process.env.PANGU_CRAWLER_PYTHON;
+  } else if (cfg.crawler.python_path === 'python3' || cfg.crawler.python_path === 'python') {
     cfg.crawler.python_path = process.platform === 'win32' ? 'python' : 'python3';
   }
 
