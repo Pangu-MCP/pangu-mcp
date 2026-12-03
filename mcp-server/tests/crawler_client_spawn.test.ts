@@ -1,11 +1,22 @@
 /**
- * CrawlerClient real spawn 测试（不依赖 Python 子进程）
+ * CrawlerClient real spawn 测试（真起子进程, 但不依赖真抓取）
  *
  * W1 阶段 stdio 子进程路径是 W2 实现的，但需要测：超时/错误透传/JSON 解析失败
  * 用一个 mock 脚本来模拟。
+ *
+ * 2026-12-03: 这个文件以前在 **Windows 上 4 条全红**（CI 的 windows-latest job
+ * 一直挂, matrix 的 fail-fast 还把 node 20 那档一起 cancel 掉）。
+ *   根因: 假 python 是用 **bash wrapper** 写的 (`#!/bin/bash\nexec python3 x.py`),
+ *   Windows 上根本没有 bash ⇒ spawn ENOENT ⇒ 每条断言跟着挂, 错误码还全退化成
+ *   UNKNOWN —— 看着像产品 bug, 其实是**夹具跨不了平台**。
+ *   改法: 不用 shell wrapper, 把 mock 写成**可 import 的 python 模块**, 用 PYTHONPATH
+ *   把它送进 `python -m <module>` 的搜索路径 —— 这条路 POSIX / Windows 完全一样。
+ *   解释器名字各平台不一样 (macOS/Linux 是 python3, Windows 多是 python), 探测一下;
+ *   真的一个都没有就整组跳过 (vitest 会显示 skipped, 不是静悄悄少测)。
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CrawlerClient } from '../src/crawler_client';
@@ -20,23 +31,56 @@ const baseConfig: CrawlerConfig = {
   use_proxy: false,
 };
 
-describe('CrawlerClient (real spawn, with mock Python script)', () => {
+/** 找一个真能跑的 python —— 名字各平台不一样 */
+function findPython(): string | null {
+  for (const exe of ['python3', 'python']) {
+    try {
+      const r = spawnSync(exe, ['--version'], { encoding: 'utf8' });
+      if (r.status === 0) return exe;
+    } catch {
+      // 没有就试下一个
+    }
+  }
+  return null;
+}
+
+const PYTHON = findPython();
+
+describe.skipIf(PYTHON === null)('CrawlerClient (real spawn, with mock Python script)', () => {
   let tmp: string;
   let client: CrawlerClient;
+  let origPythonPath: string | undefined;
 
   beforeEach(() => {
     tmp = mkdtempSync(join(tmpdir(), 'pangu-cli-'));
-    client = new CrawlerClient({ ...baseConfig, python_path: 'python3' });
+    origPythonPath = process.env.PYTHONPATH;
+    // mock 模块就放在临时目录里, PYTHONPATH 指过去 ⇒ `python -m <mod>` 找得到
+    process.env.PYTHONPATH = tmp;
+    client = new CrawlerClient({ ...baseConfig, python_path: PYTHON as string });
   });
 
   afterEach(() => {
+    if (origPythonPath === undefined) delete process.env.PYTHONPATH;
+    else process.env.PYTHONPATH = origPythonPath;
     rmSync(tmp, { recursive: true, force: true });
   });
 
+  /** 把一段 python 源码写成可 import 的模块, 返回模块名 */
+  function mockModule(source: string, name: string): string {
+    writeFileSync(join(tmp, `${name}.py`), source, 'utf8');
+    return name;
+  }
+
+  function clientFor(mod: string): CrawlerClient {
+    return new CrawlerClient({
+      ...baseConfig,
+      python_path: PYTHON as string,
+      crawler_module: mod,
+    });
+  }
+
   it('handles successful Python response', async () => {
-    const script = join(tmp, 'mock_cli.py');
-    writeFileSync(
-      script,
+    const mod = mockModule(
       `
 import sys, json
 req = json.loads(sys.stdin.readline())
@@ -52,40 +96,10 @@ print(json.dumps({
         "metadata": {"title": "test", "content_length": 22, "redirected": False}
     }
 }))
-`
+`,
+      'mock_cli'
     );
-    client = new CrawlerClient({
-      ...baseConfig,
-      python_path: 'python3',
-      crawler_module: script.replace('/mock_cli.py', '.mock_cli'), // 不重要，我们直接传 script
-    });
-    // 覆盖 python_path 跑我们的脚本：直接传脚本路径
-    // 用一个 hack：把整个 python 调用的 module 改成一个文件
-    // 简单点：直接用 script 路径
-    // 但 client spawn 的是 "python3 -m <module>"，所以我们 hack 用 PYTHONPATH
-    // 更简单：让 client 直接调我们的脚本作为 "python3"
-    client = new CrawlerClient({
-      ...baseConfig,
-      python_path: '/usr/bin/env',
-      crawler_module: 'python3',
-    });
-    // 改用：python3 接受 -m 但我们的 module 不在 path 上
-    // 改用最直接：改 client.fetch 内部走 customPath
-    // 这里用 hack：传一个会忽略 -m 的 mock python
-    // 实际做法：写一个 wrapper 脚本充当 python3
-    const wrapper = join(tmp, 'fake_python');
-    writeFileSync(
-      wrapper,
-      `#!/bin/bash
-exec python3 ${script}`
-    );
-    chmodSync(wrapper, 0o755);
-
-    client = new CrawlerClient({
-      ...baseConfig,
-      python_path: wrapper,
-      crawler_module: 'placeholder',
-    });
+    client = clientFor(mod);
 
     const resp = await client.fetch({ url: 'https://example.com' });
     expect(resp.ok).toBe(true);
@@ -96,9 +110,7 @@ exec python3 ${script}`
   });
 
   it('handles Python returning error JSON', async () => {
-    const script = join(tmp, 'error_cli.py');
-    writeFileSync(
-      script,
+    const mod = mockModule(
       `
 import sys, json
 req = json.loads(sys.stdin.readline())
@@ -114,17 +126,10 @@ print(json.dumps({
         "original_error": "mock timeout"
     }
 }))
-`
+`,
+      'error_cli'
     );
-    const wrapper = join(tmp, 'fake_python');
-    writeFileSync(wrapper, `#!/bin/bash\nexec python3 ${script}`);
-    chmodSync(wrapper, 0o755);
-
-    client = new CrawlerClient({
-      ...baseConfig,
-      python_path: wrapper,
-      crawler_module: 'placeholder',
-    });
+    client = clientFor(mod);
 
     const resp = await client.fetch({ url: 'https://example.com' });
     expect(resp.ok).toBe(false);
@@ -135,17 +140,8 @@ print(json.dumps({
   });
 
   it('handles Python non-zero exit code', async () => {
-    const script = join(tmp, 'crash_cli.py');
-    writeFileSync(script, 'import sys; sys.exit(1)');
-    const wrapper = join(tmp, 'fake_python');
-    writeFileSync(wrapper, `#!/bin/bash\nexec python3 ${script}`);
-    chmodSync(wrapper, 0o755);
-
-    client = new CrawlerClient({
-      ...baseConfig,
-      python_path: wrapper,
-      crawler_module: 'placeholder',
-    });
+    const mod = mockModule('import sys; sys.exit(1)', 'crash_cli');
+    client = clientFor(mod);
 
     const resp = await client.fetch({ url: 'https://example.com' });
     expect(resp.ok).toBe(false);
@@ -156,17 +152,8 @@ print(json.dumps({
   });
 
   it('handles Python invalid JSON output', async () => {
-    const script = join(tmp, 'badjson_cli.py');
-    writeFileSync(script, 'print("not valid json")');
-    const wrapper = join(tmp, 'fake_python');
-    writeFileSync(wrapper, `#!/bin/bash\nexec python3 ${script}`);
-    chmodSync(wrapper, 0o755);
-
-    client = new CrawlerClient({
-      ...baseConfig,
-      python_path: wrapper,
-      crawler_module: 'placeholder',
-    });
+    const mod = mockModule('print("not valid json")', 'badjson_cli');
+    client = clientFor(mod);
 
     const resp = await client.fetch({ url: 'https://example.com' });
     expect(resp.ok).toBe(false);
