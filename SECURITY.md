@@ -11,7 +11,11 @@
 
 如果你发现安全漏洞,**请不要在 public Issues 报告**。
 
-请发邮件到:`security@pangu-mcp.example.com`(待替换)
+请用 GitHub 的
+[private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidelines/reporting-and-writing-information-about-security-vulnerabilities/privately-reporting-a-security-vulnerability)
+私下报告 —— 仓库 Security 页有 "Report a vulnerability" 按钮, 走这条通道只有维护者看得见。
+
+若按钮不可用 (私有报告没开), 请用 GitHub 账号私信维护者 (@phoenix7956), 不要开 public issue。
 
 我们会:
 1. 24 小时内确认收到
